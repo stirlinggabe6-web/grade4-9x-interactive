@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>9x Learning Model</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .grid-cell { transition: all 0.5s ease-in-out; }
+        .hidden-cell { opacity: 0; transform: scale(0); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-4 md:p-8">
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-2xl shadow-xl">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">9x Fact Deriver</h1>
+        <p class="text-gray-600 mb-6">Learn 9×n by starting with 10×n and removing one group of n.</p>
+
+        <div class="flex flex-wrap gap-4 items-center mb-8">
+            <label class="font-semibold">Choose n:</label>
+            <input type="range" id="n-slider" min="1" max="10" value="8" class="w-48">
+            <span id="n-value" class="font-bold text-xl text-blue-600">8</span>
+            <button id="slice-btn" class="bg-red-500 text-white px-6 py-2 rounded-full font-bold hover:bg-red-600 transition">Slice Off 1 Group</button>
+            <button id="reset-btn" class="bg-gray-200 px-6 py-2 rounded-full font-bold hover:bg-gray-300">Reset</button>
+        </div>
+
+        <div id="equation-display" class="text-2xl font-mono bg-blue-50 p-4 rounded-lg mb-6 text-center">
+            10 × <span id="eq-n">8</span> = <span id="eq-res">80</span>
+        </div>
+
+        <div id="grid-container" class="grid gap-2 justify-center"></div>
+
+        <div id="feedback" class="mt-8 text-center text-lg font-semibold h-10"></div>
+    </div>
+
+    <script>
+        const slider = document.getElementById('n-slider');
+        const nVal = document.getElementById('n-value');
+        const eqN = document.getElementById('eq-n');
+        const eqRes = document.getElementById('eq-res');
+        const grid = document.getElementById('grid-container');
+        const sliceBtn = document.getElementById('slice-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const feedback = document.getElementById('feedback');
+
+        let n = 8;
+        let sliced = false;
+
+        function renderGrid() {
+            grid.innerHTML = '';
+            grid.style.gridTemplateColumns = `repeat(10, minmax(0, 1fr))`;
+            
+            for (let i = 0; i < 10; i++) {
+                for (let j = 0; j < n; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'w-8 h-8 bg-blue-400 rounded flex items-center justify-center text-white font-bold grid-cell';
+                    cell.textContent = '1';
+                    if (sliced && i === 9) cell.classList.add('hidden-cell');
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        function updateEquation() {
+            eqN.textContent = n;
+            if (!sliced) {
+                eqRes.textContent = 10 * n;
+            } else {
+                eqRes.textContent = `${10 * n} - ${n} = ${9 * n}`;
+                feedback.textContent = `Great! ${10 * n} - ${n} is ${9 * n}. So 9 × ${n} = ${9 * n}.`;
+                feedback.className = "mt-8 text-center text-lg font-semibold text-green-600";
+            }
+        }
+
+        slider.addEventListener('input', (e) => {
+            n = parseInt(e.target.value);
+            nVal.textContent = n;
+            sliced = false;
+            feedback.textContent = "";
+            renderGrid();
+            updateEquation();
+        });
+
+        sliceBtn.addEventListener('click', () => {
+            if (!sliced) {
+                sliced = true;
+                renderGrid();
+                updateEquation();
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            sliced = false;
+            feedback.textContent = "";
+            renderGrid();
+            updateEquation();
+        });
+
+        renderGrid();
+    </script>
+</body>
+</html>
